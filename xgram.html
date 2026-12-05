@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xgram</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7ad9'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 18l24 28M44 18L20 46' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--acc:#7c5cff;--bg:#0e1117;--bg2:#171c27;--bg3:#202735;--tx:#e9edf5;--mut:#8b95a8;--ln:#ffffff14;--r:18px;--fs:16px;--wall:linear-gradient(160deg,#141a2b,#0e1117);color-scheme:dark}
+[data-th=light]{--bg:#f2f4f9;--bg2:#fff;--bg3:#e8ecf4;--tx:#161a24;--mut:#6a7388;--ln:#0000001a;color-scheme:light}
+[data-th=amoled]{--bg:#000;--bg2:#0a0a0c;--bg3:#16161a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:var(--fs)/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}input,textarea,select{font:inherit;color:var(--tx);background:var(--bg3);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;width:100%;outline:none}input:focus{border-color:var(--acc)}
+[hidden]{display:none!important}
+.app{max-width:560px;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bg2);border-bottom:1px solid var(--ln);min-height:56px}
+.bar b{flex:1;font-size:1.15em;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap}
+.bar .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px}.bar .ib:active{background:var(--bg3)}
+#view{flex:1;overflow:auto;position:relative}
+.tabs{display:flex;background:var(--bg2);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:6px 0;border-radius:14px}
+.tabs button.on{color:var(--acc)}.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left}.row:active{background:var(--bg3)}
+.row .m{flex:1;min-width:0}.row .n{display:flex;align-items:center;gap:5px;font-weight:600}.row .s{color:var(--mut);font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t{color:var(--mut);font-size:.78em}
+.ava{width:var(--s,44px);height:var(--s,44px);border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;font-size:calc(var(--s,44px)*.42);background:linear-gradient(145deg,hsl(var(--h) 75% 58%),hsl(calc(var(--h) + 40) 70% 38%))}
+.vf{width:1.05em;height:1.05em;flex:none}
+.msgs{height:100%;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:4px;background:var(--wall)}
+.b{max-width:80%;padding:7px 11px 5px;border-radius:var(--r);background:var(--bg2);word-break:break-word;white-space:pre-wrap;align-self:flex-start;border-bottom-left-radius:5px}
+.b.me{align-self:flex-end;background:var(--acc);color:#fff;border-radius:var(--r);border-bottom-right-radius:5px}.b i{display:block;font-style:normal;font-size:.68em;opacity:.65;text-align:right;margin-top:1px}
+body.compact .b{padding:4px 9px 3px}body.compact .row{padding:6px 14px}
+.chat{display:flex;flex-direction:column;height:100%}.chat .msgs{flex:1}
+.comp{display:flex;gap:8px;padding:8px 10px;background:var(--bg2);border-top:1px solid var(--ln)}.comp input{border-radius:22px}
+.snd{width:46px;height:46px;border-radius:50%;background:var(--acc);color:#fff;font-size:20px;flex:none}
+.sec{padding:16px 14px 6px;color:var(--mut);font-size:.8em;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.pad{padding:14px}.btn{background:var(--acc);color:#fff;border-radius:14px;padding:13px 16px;font-weight:700;width:100%}.btn.sec2{background:var(--bg3);color:var(--tx)}
+.card{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,var(--acc),#ff7ad9 70%,#ffb86b);box-shadow:0 14px 34px #0006;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.card:after{content:"";position:absolute;inset:-40% -20% auto auto;width:240px;height:240px;border-radius:50%;background:#ffffff22}
+.card .t1{font-size:.8em;opacity:.85;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}.card .num{font-size:2.1em;font-weight:800;letter-spacing:-.5px}.card .u{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.center{display:grid;place-items:center;height:100%;padding:24px;text-align:center}
+.logo{width:84px;height:84px;border-radius:24px;margin:0 auto 14px;display:block;box-shadow:0 12px 34px #7c5cff66}
+.seg{display:flex;gap:6px;background:var(--bg3);padding:4px;border-radius:14px}.seg button{flex:1;padding:10px;border-radius:11px;font-weight:600;color:var(--mut)}.seg button.on{background:var(--bg2);color:var(--tx);box-shadow:0 2px 8px #0003}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:var(--tx)}.sw .w{border-radius:12px;width:54px;height:54px}
+label.l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;color:var(--mut)}input[type=range]{padding:0;height:30px;accent-color:var(--acc);background:none;border:0}
+.err{color:#ff6b81;min-height:20px;font-size:.9em;text-align:center;margin:8px 0}.mut{color:var(--mut)}
+.sheet{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center}.sheet>div{width:min(100%,560px);max-height:88dvh;overflow:auto;background:var(--bg2);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--bg3);color:var(--tx);padding:10px 16px;border-radius:14px;z-index:99;box-shadow:0 8px 24px #0006;opacity:0;pointer-events:none;transition:.25s}#toast.on{opacity:1}
+iframe.fr{width:100%;height:100%;border:0;background:#0f1328}
+.sk{height:60px;margin:8px 14px;border-radius:14px;background:linear-gradient(90deg,var(--bg3),var(--bg2),var(--bg3));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}}
+</style></head>
+<body data-th="dark">
+<div id="boot" class="center"><svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M20 18l24 28M44 18L20 46" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div>
+
+<div id="cfg" class="center" hidden><div><h2>Подключи Supabase</h2><p class="mut">Открой <b>xgram.html</b> и впиши в начале скрипта <code>CFG.url</code> и <code>CFG.key</code> (Project URL и anon public key). Затем выполни <b>supabase.sql</b> в SQL Editor.</p></div></div>
+
+<div id="auth" class="center" hidden><div style="width:min(100%,380px)">
+ <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg2)"/><path d="M20 18l24 28M44 18L20 46" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+ <h1 style="margin:0 0 4px">Xgram</h1><p class="mut" style="margin:0 0 18px">Быстрый мессенджер с твоим оформлением</p>
+ <div class="seg" id="aseg"><button class="on" onclick="setMode('in')">Вход</button><button onclick="setMode('up')">Регистрация</button></div>
+ <div style="display:grid;gap:10px;margin-top:14px">
+  <input id="aUser" placeholder="Имя пользователя (a–z, 0–9, _)" autocapitalize="none" maxlength="20" hidden>
+  <input id="aMail" type="email" placeholder="Email" autocomplete="email">
+  <input id="aPass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password">
+ </div><div class="err" id="aErr"></div>
+ <button class="btn" id="aGo" onclick="doAuth()">Войти</button>
+</div></div>
+
+<div class="app" id="app" hidden>
+ <header class="bar"><button class="ib" id="back" hidden onclick="goBack()">‹</button><b id="ttl">Xgram</b><span id="act"></span></header>
+ <main id="view"></main><nav class="tabs" id="tabs"></nav>
+</div>
+<div class="sheet" id="sheet" hidden onclick="if(event.target===this)closeSheet()"><div id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script>
+const CFG={url:'',key:''};  // ← Project URL и anon public key из Supabase (Settings → API). service_role сюда НЕЛЬЗЯ.
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VF='<svg class="vf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2aa7ff"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const nm=p=>esc(p.display_name||p.username)+(p.is_verified?VF:'');
+const ava=(p,s=44)=>`<span class="ava" style="--s:${s}px;--h:${p.avatar_color??210}">${esc((p.display_name||p.username||'?')[0].toUpperCase())}</span>`;
+const fmt=n=>Number(n||0).toLocaleString('ru-RU'),tm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const IC={chats:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.8.7 2.8 2.4 3 5.2"/>',nft:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9c-3 0-5-1-5-3s3-3 5 0c2-3 5-2 5 0s-2 3-5 3"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6 8-6s7.2 1.8 8 6"/>',admin:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+const TH={mode:'dark',acc:'#7c5cff',wall:0,rad:18,fs:16,compact:false};
+const WALLS=['linear-gradient(160deg,#141a2b,#0e1117)','linear-gradient(160deg,#2b1a3a,#0e1117)','linear-gradient(160deg,#10302b,#0b1117)','linear-gradient(160deg,#3a2a14,#120e0a)','radial-gradient(circle at 20% 10%,#2a3a7a,#0b0e17 70%)','none'];
+const ACCS=['#7c5cff','#2aa7ff','#22c58b','#ff7a45','#ff5c8a','#e5b53a','#9aa4b8'];
+function applyTheme(){document.body.dataset.th=TH.mode;const r=document.documentElement.style;r.setProperty('--acc',TH.acc);r.setProperty('--r',TH.rad+'px');r.setProperty('--fs',TH.fs+'px');r.setProperty('--wall',TH.mode==='light'?'linear-gradient(160deg,#e4e9f6,#f2f4f9)':WALLS[TH.wall]);document.body.classList.toggle('compact',!!TH.compact);try{localStorage.setItem('xg_th',JSON.stringify(TH))}catch(e){}}
+try{Object.assign(TH,JSON.parse(localStorage.getItem('xg_th')||'{}'))}catch(e){};applyTheme();
+let sb,me=null,tab='chats',cur=null,chan=null,CH=[],seen=new Set(),mode='in',tt;
+const toast=t=>{const e=$('toast');e.textContent=t;e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',2400)};
+const show=id=>['boot','cfg','auth','app'].forEach(x=>$(x).hidden=x!==id);
+const sheet=h=>{$('sheetBody').innerHTML=h;$('sheet').hidden=false},closeSheet=()=>$('sheet').hidden=true;
+const setBar=(t,back,act)=>{$('ttl').innerHTML=t;$('back').hidden=!back;$('act').innerHTML=act||''};
+
+/* ---------- вход ---------- */
+function setMode(m){mode=m;$('aUser').hidden=m!=='up';$('aGo').textContent=m==='up'?'Создать аккаунт':'Войти';$('aPass').autocomplete=m==='up'?'new-password':'current-password';[...$('aseg').children].forEach((b,i)=>b.classList.toggle('on',(i===1)===(m==='up')));$('aErr').textContent=''}
+async function doAuth(){const e=$('aMail').value.trim(),p=$('aPass').value,er=$('aErr');er.textContent='';$('aGo').disabled=true;
+ try{if(mode==='up'){const u=$('aUser').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u))throw Error('Имя: 3–20 символов, a–z, 0–9 и _');if(p.length<6)throw Error('Пароль — от 6 символов');
+  const{data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{username:u}}});if(error)throw error;if(!data.session){er.style.color='var(--tx)';er.textContent='Подтверди email по письму и войди';}}
+ else{const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error}}
+ catch(x){er.style.color='';er.textContent=/duplicate|already/i.test(x.message)?'Такой email или имя уже заняты':/Invalid login/i.test(x.message)?'Неверный email или пароль':x.message}
+ $('aGo').disabled=false}
+async function enter(session){closeChan();if(!session){me=null;show('auth');return}
+ let r=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();if(!r.data){await new Promise(z=>setTimeout(z,700));r=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()}
+ if(!r.data){toast('Профиль не найден — проверь supabase.sql');show('auth');return}
+ me=r.data;if(me.theme&&me.theme.acc){Object.assign(TH,me.theme);applyTheme()}buildTabs();show('app');go('chats')}
+const logout=async()=>{await sb.auth.signOut()};
+
+/* ---------- каркас ---------- */
+function buildTabs(){const t=[['chats','Чаты',IC.chats],['people','Люди',IC.people],['nft','NFTUP',IC.nft],['me','Профиль',IC.me]];if(me.is_admin)t.push(['admin','Админ',IC.admin]);
+ $('tabs').innerHTML=t.map(([k,l,i])=>`<button data-t="${k}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${i}</svg>${l}</button>`).join('')}
+function closeChan(){if(chan){sb.removeChannel(chan);chan=null}cur=null}
+function goBack(){if(cur){go(tab)}else go(tab)}
+function go(t){closeChan();tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('view').scrollTop=0;({chats:vChats,people:vPeople,nft:vNft,me:vMe,admin:vAdmin})[t]()}
+const sk='<div class="sk"></div>'.repeat(5);
+
+/* ---------- чаты ---------- */
+async function vChats(){setBar('Чаты');$('view').innerHTML=sk;const{data,error}=await sb.rpc('my_chats');if(tab!=='chats')return;CH=data||[];
+ $('view').innerHTML=error?`<div class="center mut">${esc(error.message)}</div>`:CH.length?`<div class="fade">`+CH.map((c,i)=>`<button class="row" onclick="openChat(${i})">${ava({...c,username:c.username},50)}<span class="m"><span class="n">${nm(c)}</span><span class="s">${esc(c.last_body||'Нет сообщений')}</span></span><span class="t">${c.last_at?tm(c.last_at):''}</span></button>`).join('')+'</div>':`<div class="center fade"><div><div style="font-size:48px">💬</div><p class="mut">Пока нет чатов.<br>Найди человека во вкладке «Люди».</p></div></div>`}
+async function openChat(i){const o=typeof i==='number'?CH[i]:i;cur=o;seen=new Set();
+ setBar(nm(o),true,`<button class="ib" onclick="showProfile('${o.other_id}')">ⓘ</button>`);
+ $('view').innerHTML=`<div class="chat"><div class="msgs" id="msgs"></div><form class="comp" onsubmit="return send(event)"><input id="mi" placeholder="Сообщение" autocomplete="off" maxlength="4000"><button class="snd" aria-label="Отправить">➤</button></form></div>`;
+ const{data}=await sb.from('messages').select('*').eq('chat_id',o.chat_id).order('created_at',{ascending:false}).limit(100);(data||[]).reverse().forEach(addMsg);
+ chan=sb.channel('m'+o.chat_id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'chat_id=eq.'+o.chat_id},p=>addMsg(p.new)).subscribe()}
+function addMsg(m){if(seen.has(m.id)||!$('msgs'))return;seen.add(m.id);const d=document.createElement('div');d.className='b'+(m.sender===me.id?' me':'');d.innerHTML=esc(m.body)+`<i>${tm(m.created_at)}</i>`;const box=$('msgs');box.appendChild(d);box.scrollTop=box.scrollHeight}
+async function send(e){e.preventDefault();const inp=$('mi'),b=inp.value.trim();if(!b||!cur)return false;inp.value='';const{data,error}=await sb.from('messages').insert({chat_id:cur.chat_id,sender:me.id,body:b}).select().single();if(error){toast(error.message);inp.value=b}else addMsg(data);return false}
+
+/* ---------- люди и профили ---------- */
+async function vPeople(){setBar('Люди');$('view').innerHTML=`<div class="pad"><input id="q" placeholder="Поиск по имени или @username" oninput="clearTimeout(window._s);window._s=setTimeout(searchP,250)"></div><div id="pl">${sk}</div>`;searchP()}
+async function searchP(){const q=($('q')?.value||'').trim().replace(/[%,()]/g,'').replace(/^@/,'');let r=sb.from('profiles').select('id,username,display_name,is_verified,avatar_color,stars').neq('id',me.id);
+ r=q?r.or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(25):r.order('stars',{ascending:false}).limit(25);const{data}=await r;if(!$('pl'))return;
+ $('pl').innerHTML=(q?'':'<div class="sec">Топ по звёздам</div>')+((data||[]).map(p=>`<button class="row" onclick="showProfile('${p.id}')">${ava(p,46)}<span class="m"><span class="n">${nm(p)}</span><span class="s">@${esc(p.username)}</span></span><span class="t">⭐ ${fmt(p.stars)}</span></button>`).join('')||'<div class="center mut">Никого не найдено</div>')}
+const card=p=>`<div class="card"><div class="t1"><span>Xgram Stars</span>${p.is_verified?VF:''}</div><div class="num">⭐ ${fmt(p.stars)}</div><div class="u"><span>${esc(p.display_name||p.username)}</span><span>@${esc(p.username)}</span></div></div>`;
+async function showProfile(id){const{data:p}=await sb.from('profiles').select('*').eq('id',id).single();if(!p)return;const self=p.id===me.id;
+ sheet(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${ava(p,64)}<div style="min-width:0"><div class="n" style="display:flex;gap:6px;align-items:center;font-size:1.2em;font-weight:700">${nm(p)}</div><div class="mut">@${esc(p.username)}</div></div></div>${p.bio?`<p style="margin:0 0 14px">${esc(p.bio)}</p>`:''}${card(p)}
+ ${self?'':`<div style="display:grid;gap:10px;margin-top:14px"><button class="btn" onclick="msgTo('${p.id}')">Написать</button><div style="display:flex;gap:8px"><input id="sa" type="number" min="1" placeholder="Сколько звёзд" inputmode="numeric"><button class="btn sec2" style="width:auto" onclick="giveStars('${p.id}')">Отправить ⭐</button></div></div>`}`)}
+async function msgTo(id){const{data:cid,error}=await sb.rpc('open_dm',{other:id});if(error)return toast(error.message);closeSheet();const{data}=await sb.rpc('my_chats');CH=data||[];const o=CH.find(c=>c.chat_id===cid);if(o){tab='chats';[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t==='chats'));openChat(o)}}
+async function giveStars(id){const a=Math.floor(+$('sa').value);if(!(a>0))return toast('Укажи количество');const{data,error}=await sb.rpc('send_stars',{to_user:id,amount:a});if(error)return toast(/not enough/.test(error.message)?'Не хватает звёзд':error.message);me.stars=data;toast('Отправлено ⭐ '+fmt(a));showProfile(id)}
+
+/* ---------- NFTUP ---------- */
+function vNft(){setBar('NFTUP');$('view').innerHTML='<iframe class="fr" src="nftup.html" title="NFTUP"></iframe>'}
+
+/* ---------- профиль и оформление ---------- */
+async function vMe(){const{data}=await sb.from('profiles').select('*').eq('id',me.id).single();me=data||me;setBar('Профиль',false,'<button class="ib" onclick="logout()" title="Выйти">⎋</button>');
+ $('view').innerHTML=`<div class="pad fade">${card(me)}${me.is_verified?`<p class="mut" style="text-align:center;margin:10px 0 0">${VF} Подтверждённый аккаунт</p>`:`<p class="mut" style="text-align:center;margin:10px 0 0">Галочка выдаётся от 100 000 ⭐</p>`}</div>
+ <div class="sec">Данные</div><div class="pad" style="display:grid;gap:10px"><input id="eN" value="${esc(me.display_name||'')}" placeholder="Имя" maxlength="40"><input id="eB" value="${esc(me.bio||'')}" placeholder="О себе" maxlength="160">
+ <label class="l">Цвет аватара<input id="eH" type="range" min="0" max="360" value="${me.avatar_color}" style="width:55%"></label><button class="btn" onclick="saveMe()">Сохранить</button></div>
+ <div class="sec">Оформление</div><div class="pad">${themeUI()}</div><div class="pad mut" style="text-align:center">Xgram · @${esc(me.username)}</div>`}
+async function saveMe(){const{error}=await sb.from('profiles').update({display_name:$('eN').value.trim()||me.username,bio:$('eB').value.trim(),avatar_color:+$('eH').value}).eq('id',me.id);toast(error?error.message:'Сохранено')}
+function themeUI(){return `<div class="seg" style="margin-bottom:14px">${[['dark','Тёмная'],['light','Светлая'],['amoled','AMOLED']].map(([k,l])=>`<button class="${TH.mode===k?'on':''}" onclick="setTh('mode','${k}')">${l}</button>`).join('')}</div>
+ <div class="mut" style="margin-bottom:6px">Акцентный цвет</div><div class="sw" style="margin-bottom:14px">${ACCS.map(c=>`<button class="${TH.acc===c?'on':''}" style="background:${c}" onclick="setTh('acc','${c}')"></button>`).join('')}<input type="color" value="${TH.acc}" style="width:38px;height:38px;padding:0;border-radius:50%" onchange="setTh('acc',this.value)"></div>
+ <div class="mut" style="margin-bottom:6px">Обои чата</div><div class="sw" style="margin-bottom:10px">${WALLS.map((w,i)=>`<button class="w ${TH.wall===i?'on':''}" style="background:${w==='none'?'var(--bg)':w}" onclick="setTh('wall',${i})"></button>`).join('')}</div>
+ <label class="l">Скругление сообщений<input type="range" min="4" max="26" value="${TH.rad}" style="width:50%" oninput="setTh('rad',+this.value,1)"></label>
+ <label class="l">Размер текста<input type="range" min="13" max="21" value="${TH.fs}" style="width:50%" oninput="setTh('fs',+this.value,1)"></label>
+ <label class="l">Компактный режим<input type="checkbox" ${TH.compact?'checked':''} style="width:24px;height:24px" onchange="setTh('compact',this.checked,1)"></label>`}
+function setTh(k,v,quiet){TH[k]=v;applyTheme();clearTimeout(window._ts);window._ts=setTimeout(()=>sb.from('profiles').update({theme:TH}).eq('id',me.id),600);if(!quiet&&tab==='me')vMe()}
+
+/* ---------- админ ---------- */
+async function vAdmin(){if(!me.is_admin)return;setBar('Админ-панель');$('view').innerHTML=sk;const{data,count}=await sb.from('profiles').select('id,username,display_name,is_verified,avatar_color,stars,is_admin',{count:'exact'}).order('stars',{ascending:false}).limit(40);if(tab!=='admin')return;
+ $('view').innerHTML=`<div class="pad fade"><div class="card" style="min-height:96px"><div class="t1"><span>Пользователей</span></div><div class="num">${fmt(count)}</div></div></div>
+ <div class="sec">Выдать / снять звёзды</div><div class="pad" style="display:grid;gap:10px"><input id="gU" placeholder="@username" autocapitalize="none"><input id="gA" type="number" placeholder="Количество (минус — снять)" inputmode="numeric"><input id="gN" placeholder="Комментарий (необязательно)"><button class="btn" onclick="grant()">Применить</button></div>
+ <div class="sec">Пользователи</div>${(data||[]).map(p=>`<button class="row" onclick="fillG('${esc(p.username)}')">${ava(p,42)}<span class="m"><span class="n">${nm(p)}${p.is_admin?' 🛡':''}</span><span class="s">@${esc(p.username)}</span></span><span class="t">⭐ ${fmt(p.stars)}</span></button>`).join('')}`}
+const fillG=u=>{$('gU').value='@'+u;$('gA').focus()};
+async function grant(){const u=$('gU').value.trim().replace(/^@/,'').toLowerCase(),a=Math.trunc(+$('gA').value);if(!u||!a)return toast('Укажи пользователя и количество');
+ const{data:t}=await sb.from('profiles').select('id').eq('username',u).maybeSingle();if(!t)return toast('Пользователь не найден');
+ const{data,error}=await sb.rpc('admin_grant_stars',{target:t.id,amount:a,note:$('gN').value.trim()||'admin'});toast(error?error.message:`Готово: теперь ⭐ ${fmt(data)}`);if(!error)vAdmin()}
+
+/* ---------- старт ---------- */
+(async()=>{if(!CFG.url||!CFG.key||!window.supabase){show(CFG.url?'auth':'cfg');if(CFG.url)toast('Не загрузилась библиотека Supabase');return}
+ sb=supabase.createClient(CFG.url,CFG.key);const{data}=await sb.auth.getSession();await enter(data.session);
+ sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me)enter(s);if(ev==='SIGNED_OUT')enter(null)})})();
+</script></body></html>
