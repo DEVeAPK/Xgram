@@ -331,4 +331,5 @@ async function setFlags(){const t=await uid('fU');if(!t)return;const r=await cal
 (async()=>{if(!CFG.url||!CFG.key||!window.supabase){show(CFG.url?'auth':'cfg');if(CFG.url)toast('Не загрузилась библиотека Supabase');return}
  sb=supabase.createClient(CFG.url,CFG.key);const{data}=await sb.auth.getSession();await enter(data.session);
  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me)enter(s);if(ev==='SIGNED_OUT')enter(null)})})();
+ <script src="tilt-card.js"></script>
 </script></body></html>
